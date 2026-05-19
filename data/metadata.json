@@ -142,18 +142,6 @@
         "url": "https://in.bookmyshow.com/movies/bengaluru/ET00387652",
         "status": "NOW_SHOWING",
         "city": "Bengaluru"
-      },
-      {
-        "title": "Part 1: The Heart",
-        "url": "https://in.bookmyshow.com/movies/bengaluru/ET00495498",
-        "status": "NOW_SHOWING",
-        "city": "Bengaluru"
-      },
-      {
-        "title": "Devil Wears Prada 2",
-        "url": "https://in.bookmyshow.com/movies/bengaluru/ET00482763",
-        "status": "NOW_SHOWING",
-        "city": "Bengaluru"
       }
     ],
     "theatres": [],
@@ -240,36 +228,6 @@
       {
         "title": "Devil",
         "url": "https://in.bookmyshow.com/movies/hyderabad/ET00387652",
-        "status": "NOW_SHOWING",
-        "city": "Hyderabad"
-      },
-      {
-        "title": "Part 1: The Heart",
-        "url": "https://in.bookmyshow.com/movies/hyderabad/ET00495499",
-        "status": "NOW_SHOWING",
-        "city": "Hyderabad"
-      },
-      {
-        "title": "Gattupaina",
-        "url": "https://in.bookmyshow.com/movies/hyderabad/ET00495010",
-        "status": "NOW_SHOWING",
-        "city": "Hyderabad"
-      },
-      {
-        "title": "Patni Aur Woh Do",
-        "url": "https://in.bookmyshow.com/movies/hyderabad/ET00485890",
-        "status": "NOW_SHOWING",
-        "city": "Hyderabad"
-      },
-      {
-        "title": "Sawal",
-        "url": "https://in.bookmyshow.com/movies/hyderabad/ET00493423",
-        "status": "NOW_SHOWING",
-        "city": "Hyderabad"
-      },
-      {
-        "title": "The Revenge",
-        "url": "https://in.bookmyshow.com/movies/hyderabad/ET00478890",
         "status": "NOW_SHOWING",
         "city": "Hyderabad"
       }
