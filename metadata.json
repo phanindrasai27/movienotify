@@ -1,0 +1,5 @@
+{
+  "name": "Showtime Radar",
+  "description": "Continuous BookMyShow & District movie ticket availability monitor with GitHub Actions cron jobs and instant notifications.",
+  "requestFramePermissions": []
+}

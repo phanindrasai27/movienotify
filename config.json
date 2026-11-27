@@ -1,3 +1,14 @@
 {
-  "url": "https://in.bookmyshow.com/"
+  "watchAllNewOpenings": true,
+  "watchedCities": ["Chennai", "Hyderabad", "Bengaluru"],
+  "platforms": {
+    "district": true,
+    "bookmyshow": true
+  },
+  "cronIntervalMinutes": 5,
+  "notifyOnNewDates": true,
+  "notifications": {
+    "mentionUsername": "phanindrasai27",
+    "githubRepo": "phanindrasai27/movienotify"
+  }
 }

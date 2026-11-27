@@ -1,67 +1,72 @@
-name: Check Movie Tickets
+name: Check Movie Tickets (BMS + District)
 
 on:
   schedule:
-    - cron: '*/5 * * * *'  # Run every 5 minutes
-  workflow_dispatch:      # Allow manual trigger
-  push:
-    branches: [ "main" ]
+    # Runs continuously every 5 minutes (maximum GitHub Actions cron frequency)
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      city:
+        description: 'Optional single city to scan (leave blank for all watched cities)'
+        required: false
+        default: ''
+
+concurrency:
+  group: showtime-radar-ticket-monitor
+  cancel-in-progress: false
+
+# Built-in GITHUB_TOKEN permissions — ZERO secrets or passwords needed!
+permissions:
+  contents: write
+  issues: write
 
 jobs:
-  check_tickets:
+  monitor_tickets:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.9'
-
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-
-    - name: Run Ticket Checker
-      env:
-        TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
-        TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
-        TWILIO_FROM_WHATSAPP: ${{ secrets.TWILIO_FROM_WHATSAPP }}
-        TWILIO_TO_WHATSAPP: ${{ secrets.TWILIO_TO_WHATSAPP }}
-      run: python movie_monitor.py
-
-  deploy_frontend:
-    needs: check_tickets
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' # Deploy on push or manual trigger
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: '22'
+          cache: 'npm'
 
-      - name: Install Dependencies
-        run: |
-          cd frontend
-          npm install
-
-      - name: Build
-        run: |
-          cd frontend
-          npm run build
-          # Copy index.html to 404.html for client-side routing support on GH Pages
-          cp dist/index.html dist/404.html
-
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./frontend/dist
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-1.50
+
+      - name: Install Playwright runtime for BookMyShow
+        run: |
+          npm install --no-save playwright@1.50.1
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install chromium --with-deps
+          else
+            npx playwright install-deps chromium
+          fi
+
+      - name: Run BookMyShow & District Ticket Monitor
+        env:
+          USE_PLAYWRIGHT_BMS: 'true'
+          MONITOR_CITY: ${{ github.event.inputs.city }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        run: node scripts/monitor.mjs
+
+      - name: Persist deduplication state to repository
+        run: |
+          git config user.name "Showtime Radar Bot"
+          git config user.email "actions@github.com"
+          git add data/ticket_state.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(monitor): update ticket opening state [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi
