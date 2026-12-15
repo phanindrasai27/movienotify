@@ -1,10 +1,12 @@
 name: Watch movie tickets
 
 on:
-  schedule:
-    # Every 5 hours. The job below runs for up to 5h35m, so the next run is
-    # already queued when this one ends: polling continues with no long gap.
-    - cron: '0 */5 * * *'
+  # The 5-hourly cron is switched off until there is a data source a runner can
+  # actually read: District (Akamai) and BookMyShow (Cloudflare) both return 403
+  # to every browser configuration tried from Actions. Turn this back on with
+  # the same cron once that is solved, otherwise every run is a red failure.
+  # schedule:
+  #   - cron: '0 */5 * * *'
   workflow_dispatch:
     inputs:
       mode:
