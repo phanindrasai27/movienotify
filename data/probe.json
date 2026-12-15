@@ -1,0 +1,122 @@
+{
+  "ranAt": "2026-12-15T10:44:56.105Z",
+  "display": ":99",
+  "results": [
+    {
+      "target": "bookmyshow",
+      "attempts": [
+        {
+          "config": "http",
+          "status": 403,
+          "ok": false,
+          "movies": 0,
+          "accessDenied": false,
+          "cloudflareBlock": true,
+          "cloudflareChallenge": true,
+          "nextData": false,
+          "bytes": 5661
+        },
+        {
+          "config": "headed-default",
+          "status": 403,
+          "ok": false,
+          "title": "Attention Required! | Cloudflare",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": false,
+          "cloudflareBlock": true,
+          "cloudflareChallenge": true,
+          "nextData": false,
+          "bytes": 5578
+        },
+        {
+          "config": "headed-desktop-ua",
+          "status": 403,
+          "ok": false,
+          "title": "Attention Required! | Cloudflare",
+          "sentUa": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": false,
+          "cloudflareBlock": true,
+          "cloudflareChallenge": true,
+          "nextData": false,
+          "bytes": 5578
+        },
+        {
+          "config": "headless",
+          "status": 403,
+          "ok": false,
+          "title": "Attention Required! | Cloudflare",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": false,
+          "cloudflareBlock": true,
+          "cloudflareChallenge": true,
+          "nextData": false,
+          "bytes": 5578
+        }
+      ]
+    },
+    {
+      "target": "district",
+      "attempts": [
+        {
+          "config": "http",
+          "status": 403,
+          "ok": false,
+          "movies": 0,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 409
+        },
+        {
+          "config": "headed-default",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 321
+        },
+        {
+          "config": "headed-desktop-ua",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 321
+        },
+        {
+          "config": "headless",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 321
+        }
+      ]
+    }
+  ]
+}
