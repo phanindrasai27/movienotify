@@ -1,0 +1,48 @@
+name: Probe PVR INOX API
+
+# District (Akamai) and BookMyShow (Cloudflare) both refuse runner traffic.
+# PVR INOX runs its own booking API on api3.pvrcinemas.com with a deliberately
+# blank bearer token and no login. This workflow answers one question: does it
+# answer a GitHub runner, or does the edge block datacentre IPs there too?
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Probe PVR INOX API
+        run: node scripts/pvr_probe.mjs
+
+      - name: Commit probe results
+        if: always()
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/pvr_probe.json
+          if git diff --staged --quiet; then
+            echo "no probe results written"
+          else
+            git commit -m "chore: pvr probe results [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            git push
+          fi
