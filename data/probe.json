@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-15T10:44:56.105Z",
+  "ranAt": "2026-12-15T10:48:36.465Z",
   "display": ":99",
   "results": [
     {
@@ -14,7 +14,7 @@
           "cloudflareBlock": true,
           "cloudflareChallenge": true,
           "nextData": false,
-          "bytes": 5661
+          "bytes": 5664
         },
         {
           "config": "headed-default",
@@ -28,7 +28,7 @@
           "cloudflareBlock": true,
           "cloudflareChallenge": true,
           "nextData": false,
-          "bytes": 5578
+          "bytes": 5581
         },
         {
           "config": "headed-desktop-ua",
@@ -42,7 +42,7 @@
           "cloudflareBlock": true,
           "cloudflareChallenge": true,
           "nextData": false,
-          "bytes": 5578
+          "bytes": 5581
         },
         {
           "config": "headless",
@@ -56,7 +56,7 @@
           "cloudflareBlock": true,
           "cloudflareChallenge": true,
           "nextData": false,
-          "bytes": 5578
+          "bytes": 5581
         }
       ]
     },
@@ -115,6 +115,122 @@
           "cloudflareChallenge": false,
           "nextData": false,
           "bytes": 321
+        }
+      ]
+    },
+    {
+      "target": "pvrinox",
+      "attempts": [
+        {
+          "config": "http",
+          "status": 403,
+          "ok": false,
+          "movies": 0,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 370
+        },
+        {
+          "config": "headed-default",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 294
+        },
+        {
+          "config": "headed-desktop-ua",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 294
+        },
+        {
+          "config": "headless",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 294
+        }
+      ]
+    },
+    {
+      "target": "ticketnew",
+      "attempts": [
+        {
+          "config": "http",
+          "status": 403,
+          "ok": false,
+          "movies": 0,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 414
+        },
+        {
+          "config": "headed-default",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 324
+        },
+        {
+          "config": "headed-desktop-ua",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 324
+        },
+        {
+          "config": "headless",
+          "status": 403,
+          "ok": false,
+          "title": "Access Denied",
+          "sentUa": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.8195.19 Safari/537.36",
+          "movies": 0,
+          "navError": null,
+          "accessDenied": true,
+          "cloudflareBlock": false,
+          "cloudflareChallenge": false,
+          "nextData": false,
+          "bytes": 324
         }
       ]
     }
