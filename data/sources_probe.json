@@ -1,0 +1,133 @@
+{
+  "ranAt": "2026-12-15T10:54:25.421Z",
+  "runner": "GitHub Actions 1000012254",
+  "results": [
+    {
+      "id": "pvr-api",
+      "url": "https://api3.pvrcinemas.com/api/v1/booking/content/cinemas",
+      "httpStatus": 403,
+      "ms": 242,
+      "bytes": 419,
+      "contentType": "html/other",
+      "title": "Access Denied",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;api3&#46;pvrcinemas&#46"
+    },
+    {
+      "id": "pvr-site",
+      "url": "https://www.pvrcinemas.com/",
+      "httpStatus": 403,
+      "ms": 225,
+      "bytes": 372,
+      "contentType": "html/other",
+      "title": "Access Denied",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;pvrcinemas&#46;"
+    },
+    {
+      "id": "district",
+      "url": "https://www.district.in/movies/chennai-movie-tickets",
+      "httpStatus": 403,
+      "ms": 155,
+      "bytes": 409,
+      "contentType": "html/other",
+      "title": "Access Denied",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;www&#46;district&#46;in"
+    },
+    {
+      "id": "bookmyshow",
+      "url": "https://in.bookmyshow.com/explore/movies-chennai",
+      "httpStatus": 403,
+      "ms": 128,
+      "bytes": 5662,
+      "contentType": "html/other",
+      "title": "Attention Required! | Cloudflare",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+    },
+    {
+      "id": "ticketnew",
+      "url": "https://www.ticketnew.com/movie-tickets-online/chennai",
+      "httpStatus": 403,
+      "ms": 324,
+      "bytes": 401,
+      "contentType": "html/other",
+      "title": "Access Denied",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<HTML><HEAD> <TITLE>Access Denied</TITLE> </HEAD><BODY> <H1>Access Denied</H1> You don't have permission to access \"http&#58;&#47;&#47;ticketnew&#46;com&#47;m"
+    },
+    {
+      "id": "paytm",
+      "url": "https://paytm.com/movies/chennai",
+      "httpStatus": 403,
+      "ms": 1555,
+      "bytes": 5662,
+      "contentType": "html/other",
+      "title": "Attention Required! | Cloudflare",
+      "blocked": true,
+      "payloadStatus": null,
+      "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+    },
+    {
+      "id": "rohini",
+      "url": "https://www.rohinisilverscreens.com/",
+      "httpStatus": 403,
+      "ms": 1407,
+      "bytes": 951,
+      "contentType": "html/other",
+      "title": null,
+      "blocked": false,
+      "payloadStatus": null,
+      "head": "<html> <head> <style> .loader { border: 16px solid #f3f3f3; border-top: 16px solid #3498db; border-radius: 50%; width: 120px; height: 120px; animati"
+    },
+    {
+      "id": "ags",
+      "url": "https://www.agscinemas.com/",
+      "httpStatus": 522,
+      "ms": 19773,
+      "bytes": 7255,
+      "contentType": "html/other",
+      "title": "agscinemas.com | 522: Connection timed out",
+      "blocked": false,
+      "payloadStatus": null,
+      "head": "<!DOCTYPE html> <!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]--> <!--[if IE 7]> <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endi"
+    },
+    {
+      "id": "spi",
+      "url": "https://www.spicinemas.in/",
+      "httpStatus": null,
+      "ms": 64,
+      "error": "CERT_HAS_EXPIRED"
+    },
+    {
+      "id": "moviecrow",
+      "url": "https://www.moviecrow.com/",
+      "httpStatus": 200,
+      "ms": 1269,
+      "bytes": 94067,
+      "contentType": "html/other",
+      "title": null,
+      "blocked": false,
+      "payloadStatus": null,
+      "head": " <!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"> <!--<html xmlns:fb=\"http://ogp.me/ns/fb#\" xmlns"
+    },
+    {
+      "id": "justwatch",
+      "url": "https://www.justwatch.com/in/",
+      "httpStatus": 200,
+      "ms": 417,
+      "bytes": 725572,
+      "contentType": "html/other",
+      "title": "JustWatch India - Streaming Search Engine for Movies and TV Series",
+      "blocked": false,
+      "payloadStatus": null,
+      "head": "<!DOCTYPE html><html lang=\"en\" dir=\"ltr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"viewport-fit=cover, width=device-width, initial-scale=1\"><t"
+    }
+  ]
+}
