@@ -33,6 +33,7 @@ function parseArgs(argv) {
     movie: null,
     formats: [],
     notify: true,
+    list: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -43,6 +44,7 @@ function parseArgs(argv) {
     else if (a === '--movie') out.movie = argv[i + 1];
     else if (a === '--format') out.formats.push(argv[i + 1]);
     else if (a === '--no-notify') out.notify = false;
+    else if (a === '--list') out.list = true;
     else if (a === '--help' || a === '-h') out.help = true;
   }
   return out;
@@ -131,6 +133,28 @@ async function notifyOnce(state, cfg, key, { title, body, cooldownHours = 0, arg
     warn(`[notify] failed: ${issue.error}`);
   }
   return issue;
+}
+
+/** Diagnostic: what do the sites actually return right now? No notifications, no state. */
+export async function runList(cfg) {
+  const jobs = [];
+  if (cfg.platforms.district) jobs.push(['district', fetchDistrictListing({ city: cfg.city, citySlug: cfg.districtSlug })]);
+  if (cfg.platforms.bookmyshow) jobs.push(['bookmyshow', fetchBmsListing({ city: cfg.city, citySlug: cfg.citySlug })]);
+  const settled = await Promise.allSettled(jobs.map(([, p]) => p));
+  let anyValid = false;
+  settled.forEach((r, idx) => {
+    const name = jobs[idx][0];
+    const scan = r.status === 'fulfilled' ? r.value : { ok: false, error: String(r.reason), movies: [] };
+    const verdict = validateScan(scan, cfg.minMoviesPerScan);
+    if (verdict.valid) anyValid = true;
+    console.log(`\n=== ${name}: ${verdict.valid ? 'LIVE' : 'FAILED'} (${scan.method || '-'}) ${verdict.valid ? '' : scan.error || verdict.reason}`);
+    for (const m of (scan.movies || []).slice(0, 40)) {
+      console.log(`  ${m.status.padEnd(12)} ${m.id.padEnd(12)} ${m.title}${m.formats?.length ? ` [${m.formats.join(', ')}]` : ''}`);
+    }
+    if (scan.attempts) console.log(`  attempts: ${JSON.stringify(scan.attempts)}`);
+  });
+  await closeBrowser();
+  return { ok: anyValid };
 }
 
 export async function runCycle(cfg, watches, state, args) {
@@ -359,11 +383,19 @@ function writeSummary(cfg, report, watches) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
-    console.log('usage: monitor.mjs (--once | --loop) [--max-minutes N] [--movie NAME] [--format FMT] [--no-notify]');
+    console.log(
+      'usage: monitor.mjs (--once | --loop) [--max-minutes N] [--movie NAME] [--format FMT] [--no-notify] [--list]'
+    );
     return 0;
   }
 
   const cfg = await loadConfig();
+
+  if (args.list) {
+    const report = await runList(cfg);
+    return report.ok ? 0 : 1;
+  }
+
   const watches = activeWatches(cfg, args);
 
   if (!watches.length) {
@@ -401,6 +433,11 @@ async function main() {
     await saveState(state);
     await commitState('chore: state [skip ci]');
     await closeBrowser();
+    if (!report.anyValid) {
+      // A single scan that could not read either site is a failed run, not a quiet success.
+      warn('No platform produced a usable scan: marking this run failed.');
+      return 1;
+    }
     return report.exitCode;
   }
 

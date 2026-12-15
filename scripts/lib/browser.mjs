@@ -1,6 +1,16 @@
-import { CHROME_UA } from './http.mjs';
-
 let browserPromise = null;
+
+/**
+ * Browser mode. BookMyShow refuses headless Chromium outright but serves the
+ * normal page to a normal (headed) browser window; in CI that window lives on a
+ * virtual display via xvfb-run. Nothing here hides the automation: no stealth
+ * patches, no navigator.webdriver overrides, no user-agent spoofing.
+ */
+export function browserMode() {
+  const forced = (process.env.BROWSER_MODE || '').toLowerCase();
+  if (forced === 'headless' || forced === 'headed') return forced;
+  return process.env.DISPLAY ? 'headed' : 'headless';
+}
 
 /**
  * One Chromium instance for the whole process.
@@ -11,8 +21,9 @@ export async function getBrowser() {
   if (!browserPromise) {
     browserPromise = (async () => {
       const pw = await import('playwright');
+      const mode = browserMode();
       return pw.chromium.launch({
-        headless: true,
+        headless: mode === 'headless',
         args: ['--no-sandbox', '--disable-dev-shm-usage'],
       });
     })();
@@ -37,7 +48,6 @@ export async function fetchRenderedHtml(url, { waitMs = 5000, timeout = 45000 } 
   try {
     const browser = await getBrowser();
     ctx = await browser.newContext({
-      userAgent: CHROME_UA,
       locale: 'en-IN',
       timezoneId: 'Asia/Kolkata',
       viewport: { width: 1366, height: 900 },
@@ -76,7 +86,7 @@ export async function fetchRenderedHtml(url, { waitMs = 5000, timeout = 45000 } 
       text: html,
       pageText: text,
       title,
-      method: 'browser',
+      method: `browser-${browserMode()}`,
       navError,
     };
   } catch (err) {
