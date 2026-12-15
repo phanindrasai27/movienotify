@@ -4,26 +4,61 @@ Watches Chennai movie ticket sales on **District** and **BookMyShow** and emails
 specific movie opens in a specific format. Runs entirely on GitHub Actions with no paid host,
 no extra account and no secret beyond the repository's own `GITHUB_TOKEN`.
 
-## Current status: both sites block GitHub Actions
+## Current status: no Chennai ticket source will serve a GitHub runner
 
-Measured from `ubuntu-24.04` runners on 15 Dec 2026, four configurations each
-(plain HTTP, headed Chromium, headed Chromium with a desktop user agent, headless Chromium):
+Measured from `ubuntu-24.04` runners on 15 Dec 2026. District and BookMyShow were tried in four
+configurations each (plain HTTP, headed Chromium, headed Chromium with a desktop user agent,
+headless Chromium). PVR INOX's own API was tried with plain fetch and from inside a real Chromium
+page. The rest were tried with plain fetch. Raw output is in `data/probe.json`,
+`data/pvr_probe.json` and `data/sources_probe.json`.
 
-| Site | Result from Actions | Block |
+| Source | Result from a runner | What it is |
 | --- | --- | --- |
-| District | 403 for every configuration | Akamai "Access Denied" (errors.edgesuite.net) |
-| BookMyShow | 403 for every configuration | Cloudflare "Sorry, you have been blocked" |
+| District | 403 every configuration | Akamai "Access Denied" (errors.edgesuite.net) |
+| BookMyShow | 403 every configuration | Cloudflare "Sorry, you have been blocked" |
+| PVR INOX API (`api3.pvrcinemas.com`) | 403 on `content/cinemas` and `content/nowshowing` | Akamai "Access Denied", same edge as the website |
+| PVR INOX website | 403 in Chromium, title "Access Denied" | Akamai, refuses the IP before any page renders |
+| TicketNew | 403 | Akamai "Access Denied" |
+| Paytm Movies | 403 | Cloudflare block |
+| Rohini Silver Screens | 403 with a JavaScript gate | Cloudflare-adjacent client challenge |
+| AGS Cinemas | 522 | origin unreachable |
+| SPI Cinemas | TLS certificate expired | site broken |
+| Moviecrow | 200 | reachable, but it carries news and reviews, not showtimes |
+| JustWatch | 200 | reachable, but it tracks streaming, not cinema showtimes |
 
-So the scanning code is correct but has nothing to read from a runner, and the job now
-fails red instead of pretending it checked. What that means in practice:
+The PVR INOX attempt matters most, because it was the one real hope: its booking API needs no
+login, accepts a deliberately blank `Authorization: Bearer ` header, and returns cinemas, films
+and per-cinema sessions as JSON. The API itself is fine: it answers the documented request shape. The Akamai edge in front of it
+refuses datacentre IPs, and it does so before anything else happens: the API returns 403 to a
+plain fetch, and the website returns 403 to a real Chromium page on the same runner. Nothing in
+this repo tries to get around that: no stealth plugins, no navigator patches, no CAPTCHA solving,
+no proxies, no relay through another host.
+
+So the scanning code is correct but has nothing to read from a runner, and the job fails red
+instead of pretending it checked. What that means in practice:
 
 - `--list` and `--once` exit non-zero when neither site can be read.
 - A loop that cannot read either site opens a `[Monitor broken]` issue after 3 cycles (15 minutes).
 - Nothing here tries to defeat the blocks: no stealth plugins, no navigator patches, no CAPTCHA
   solving, no proxies. If these sites will not serve a datacenter IP, this tool will not pretend otherwise.
 
-To actually get data, the scan has to run from a normal residential connection. On a machine
-that can reach the sites, `node scripts/monitor.mjs --once --movie "Kantara"` works as documented below.
+## If you want it to actually work
+
+Every commercial source for Chennai showtimes is behind an edge that blocks cloud IPs, so the
+scan has to run from a normal residential connection. Two honest routes:
+
+1. **Run it from a device on a home connection.** The phone in your pocket is such a device.
+   Termux plus `node scripts/monitor.mjs --loop` is enough, and registering the phone as a
+   self-hosted runner for this repo keeps the workflow and the issue-based alerts exactly as they
+   are. Caveat: the District and BookMyShow parsers have never seen a live page, because no live
+   page was ever readable while this was built, so expect one round of parser fixes on the first
+   real run.
+2. **Drop the scraping.** Keep the watchlist, the format matcher and the alert path, and have a
+   scheduled job open one issue a week with the week's Chennai releases and a link to check
+   yourself. Free, honest, no false alerts, and no promise it cannot keep.
+
+On a machine that can reach the sites, `node scripts/monitor.mjs --once --movie "Kantara"` works
+as documented below.
 
 ## How it runs
 
