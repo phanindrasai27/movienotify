@@ -17,6 +17,9 @@ const DESKTOP_UA =
 const TARGETS = [
   { id: 'bookmyshow', url: 'https://in.bookmyshow.com/explore/movies-chennai', kind: 'bms' },
   { id: 'district', url: 'https://www.district.in/movies/chennai-movie-tickets', kind: 'district' },
+  // Alternative Chennai sources, in case either site ever becomes reachable.
+  { id: 'pvrinox', url: 'https://www.pvrcinemas.com/', kind: 'generic' },
+  { id: 'ticketnew', url: 'https://www.ticketnew.com/Movie-Ticket-Online-booking/Chennai', kind: 'generic' },
 ];
 
 function markers(html) {
