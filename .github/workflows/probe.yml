@@ -8,24 +8,24 @@ permissions:
 
 jobs:
   probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
-      - name: Install Playwright
-        run: |
-          npm install --no-save playwright@1.50.1
-          npx playwright install chromium --with-deps
+      - run: npm ci
 
-      - name: Probe headless
+      - run: npx playwright install --with-deps chromium
+
+      - name: Probe headless Chromium and plain HTTP
         run: node scripts/probe.mjs
 
-      - name: Probe headed under Xvfb
+      - name: Probe headed Chromium under Xvfb
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb

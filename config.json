@@ -1,14 +1,29 @@
 {
-  "watchAllNewOpenings": true,
-  "watchedCities": ["Chennai", "Hyderabad", "Bengaluru"],
+  "city": "Chennai",
+  "citySlug": "chennai",
+  "districtSlug": "chennai",
+  "pollSeconds": 300,
+  "minMoviesPerScan": 5,
+  "consecutiveFailureLimit": 3,
   "platforms": {
     "district": true,
     "bookmyshow": true
   },
-  "cronIntervalMinutes": 5,
-  "notifyOnNewDates": true,
-  "notifications": {
-    "mentionUsername": "phanindrasai27",
-    "githubRepo": "phanindrasai27/movienotify"
-  }
+  "notify": {
+    "mention": "phanindrasai27"
+  },
+  "alertOnAnyNewOpening": false,
+  "watches": [
+    {
+      "id": "example-dune-imax",
+      "label": "Dune in IMAX",
+      "movie": "Dune",
+      "formats": ["IMAX"],
+      "timeWindow": ["evening"],
+      "theatres": [],
+      "maxPrice": 700,
+      "platforms": ["district", "bookmyshow"],
+      "active": false
+    }
+  ]
 }

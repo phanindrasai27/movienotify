@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "updatedAt": null,
+  "lease": null,
+  "movies": {},
+  "notified": {},
+  "health": {
+    "lastGoodScanAt": null,
+    "consecutiveFailures": 0,
+    "lastError": null,
+    "brokenAlertAt": null
+  },
+  "lastCycle": null
+}

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Syntax check
+        run: |
+          for f in $(find scripts -name '*.mjs'); do
+            node --check "$f"
+          done
+
+      - name: Unit tests (parsers, format filters, matcher)
+        run: node scripts/selftest.mjs
+
+      - name: Validate config and state JSON
+        run: |
+          node -e "const c=require('./config.json'); if(!c.city) throw new Error('config.json needs a city'); if(!Array.isArray(c.watches)) throw new Error('config.json needs a watches array'); console.log('config ok,', c.watches.filter(w=>w.active!==false).length, 'active watch(es)')"
+          node -e "const s=require('./data/state.json'); if(s.version!==2) throw new Error('unexpected state version'); console.log('state ok')"

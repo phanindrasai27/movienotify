@@ -1,0 +1,90 @@
+name: Watch movie tickets
+
+on:
+  schedule:
+    # Every 5 hours. The job below runs for up to 5h35m, so the next run is
+    # already queued when this one ends: polling continues with no long gap.
+    - cron: '0 */5 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'once = single scan, loop = keep polling for ~5h35m'
+        type: choice
+        options: [once, loop]
+        default: once
+      notify:
+        description: 'Open GitHub issues for matches (true/false)'
+        default: 'true'
+      movie:
+        description: 'Optional: check one movie right now instead of the watchlist'
+        default: ''
+      format:
+        description: 'Optional format filter for that one-off check, e.g. IMAX'
+        default: ''
+
+# One loop at a time. A new run queues behind the running one instead of
+# starting a second loop; the queued run starts the moment the old one exits.
+concurrency:
+  group: watch-loop-${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'once' && 'manual' || 'loop' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run monitor
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IN_MOVIE: ${{ inputs.movie }}
+          IN_FORMAT: ${{ inputs.format }}
+          IN_NOTIFY: ${{ inputs.notify }}
+        run: |
+          set -o pipefail
+          NOTIFY_FLAG=""
+          if [ "$IN_NOTIFY" = "false" ]; then NOTIFY_FLAG="--no-notify"; fi
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "loop" ]; then
+            node scripts/monitor.mjs --loop --max-minutes 335
+          elif [ -n "$IN_MOVIE" ]; then
+            node scripts/monitor.mjs --once --movie "$IN_MOVIE" ${IN_FORMAT:+--format "$IN_FORMAT"} $NOTIFY_FLAG
+          else
+            node scripts/monitor.mjs --once $NOTIFY_FLAG
+          fi
+
+      - name: Persist state
+        if: always()
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/state.json
+          if git diff --staged --quiet; then
+            echo "state unchanged"
+          else
+            git commit -m "chore: state [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
+            git push
+          fi
