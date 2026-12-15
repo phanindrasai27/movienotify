@@ -1,173 +1,134 @@
 /**
- * Anti-bot probe: what do District and BookMyShow actually return from a GitHub runner?
- * Runs plain HTTP and plain Playwright Chromium (no stealth patches, no UA spoofing tricks)
- * and records the honest result so we know whether scraping from Actions is viable.
+ * Anti-bot diagnostic. Answers one question honestly: which browser configuration,
+ * if any, gets a real page out of District and BookMyShow from this machine?
+ *
+ * Configurations tested are all ordinary browser configurations. No stealth
+ * plugins, no navigator patches, no CAPTCHA solving, no proxies.
+ *   http            plain fetch
+ *   headed-default  real browser window (needs DISPLAY, e.g. xvfb-run), own UA
+ *   headed-desktop  real browser window with a desktop Chrome UA string
+ *   headless        headless Chromium
  */
 import fs from 'node:fs/promises';
 
-const UA =
+const DESKTOP_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const TARGETS = [
-  { id: 'district-city', url: 'https://www.district.in/movies/chennai-movie-tickets', kind: 'district' },
-  { id: 'bms-explore', url: 'https://in.bookmyshow.com/explore/movies-chennai', kind: 'bms' },
+  { id: 'bookmyshow', url: 'https://in.bookmyshow.com/explore/movies-chennai', kind: 'bms' },
+  { id: 'district', url: 'https://www.district.in/movies/chennai-movie-tickets', kind: 'district' },
 ];
 
 function markers(html) {
   const h = String(html || '');
   return {
     accessDenied: /Access Denied/i.test(h),
-    cloudflareChallenge: /Just a moment|Attention Required|cf-browser-verification|challenge-platform/i.test(h),
+    cloudflareBlock: /you have been blocked|Attention Required|Sorry, you have been blocked/i.test(h),
+    cloudflareChallenge: /Just a moment|challenge-platform|cf-browser-verification/i.test(h),
     nextData: h.includes('__NEXT_DATA__'),
-    captcha: /captcha|recaptcha|hcaptcha/i.test(h),
     bytes: h.length,
   };
 }
 
-function countDistrictMovies(html) {
-  const m = String(html).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) return null;
-  try {
-    const data = JSON.parse(m[1]);
-    const rails = data?.props?.pageProps?.data?.serverState?.EDSResponse?.rails || [];
-    const ids = new Set();
-    for (const rail of rails) {
-      for (const item of rail?.items || []) {
-        const md = item?.ItemDetails?.MovieData;
-        if (md?.movie_id && md?.name) ids.add(String(md.movie_id));
+function countMovies(html, kind) {
+  if (kind === 'district') {
+    const m = String(html).match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) return 0;
+    try {
+      const data = JSON.parse(m[1]);
+      const rails = data?.props?.pageProps?.data?.serverState?.EDSResponse?.rails || [];
+      const ids = new Set();
+      for (const rail of rails) {
+        for (const item of rail?.items || []) {
+          const md = item?.ItemDetails?.MovieData;
+          if (md?.movie_id) ids.add(String(md.movie_id));
+        }
       }
+      return ids.size;
+    } catch {
+      return 0;
     }
-    return { railCount: rails.length, movieCount: ids.size, sample: [...ids].slice(0, 5) };
-  } catch (e) {
-    return { parseError: String(e.message) };
   }
-}
-
-function countBmsMovies(html) {
   const codes = new Set();
   const re = /\/movies\/[^"'\s]*?(ET\d+)/gi;
   let m;
   while ((m = re.exec(String(html))) !== null) codes.add(m[1].toUpperCase());
-  return { movieCount: codes.size, sample: [...codes].slice(0, 5) };
+  return codes.size;
 }
 
 async function httpProbe(t) {
-  const started = Date.now();
   try {
     const res = await fetch(t.url, {
       headers: {
-        'user-agent': UA,
         accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'accept-language': 'en-IN,en-GB;q=0.9,en-US;q=0.8,en;q=0.7',
+        'accept-language': 'en-IN,en-GB;q=0.9,en;q=0.8',
       },
       redirect: 'follow',
       signal: AbortSignal.timeout(20000),
     });
     const html = await res.text();
-    return {
-      target: t.id,
-      method: 'http-fetch',
-      status: res.status,
-      ok: res.ok,
-      finalUrl: res.url,
-      server: res.headers.get('server'),
-      cfRay: res.headers.get('cf-ray'),
-      ms: Date.now() - started,
-      ...markers(html),
-      parsed: t.kind === 'district' ? countDistrictMovies(html) : countBmsMovies(html),
-      bodyStart: html.replace(/\s+/g, ' ').slice(0, 200),
-    };
+    return { config: 'http', status: res.status, ok: res.ok, movies: countMovies(html, t.kind), ...markers(html) };
   } catch (e) {
-    return { target: t.id, method: 'http-fetch', ok: false, error: String(e.message), ms: Date.now() - started };
+    return { config: 'http', ok: false, error: String(e.message).slice(0, 200) };
   }
 }
 
-async function browserProbe(t, { headless }) {
-  const started = Date.now();
-  let browser;
+async function browserProbe(t, { config, headless, ua }) {
+  let browser = null;
   try {
     const pw = await import('playwright');
-    browser = await pw.chromium.launch({ headless, args: ['--no-sandbox'] });
-    const ctx = await browser.newContext({
-      userAgent: UA,
-      locale: 'en-IN',
-      timezoneId: 'Asia/Kolkata',
-      viewport: { width: 1366, height: 900 },
-    });
+    browser = await pw.chromium.launch({ headless, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    const opts = { locale: 'en-IN', timezoneId: 'Asia/Kolkata', viewport: { width: 1366, height: 900 } };
+    if (ua) opts.userAgent = ua;
+    const ctx = await browser.newContext(opts);
     const page = await ctx.newPage();
-    let navStatus = null;
+    let status = null;
     page.on('response', (r) => {
-      if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) navStatus = r.status();
+      if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) status = r.status();
     });
-    let gotoError = null;
+    let navError = null;
     try {
       await page.goto(t.url, { waitUntil: 'domcontentloaded', timeout: 45000 });
     } catch (e) {
-      gotoError = String(e.message).slice(0, 200);
+      navError = String(e.message).slice(0, 200);
     }
     await page.waitForTimeout(8000);
-    const title = await page.title().catch(() => '');
     const html = await page.content().catch(() => '');
-    const text = await page.evaluate(() => (document.body?.innerText || '').replace(/\s+/g, ' ').slice(0, 300)).catch(() => '');
-    const count = await page
-      .evaluate(() => {
-        const codes = new Set();
-        document.querySelectorAll('a[href*="/movies/"]').forEach((a) => {
-          const m = (a.getAttribute('href') || '').match(/(ET\d+)/i);
-          if (m) codes.add(m[1].toUpperCase());
-        });
-        return codes.size;
-      })
-      .catch(() => null);
+    const title = await page.title().catch(() => '');
+    const sentUa = await page.evaluate(() => navigator.userAgent).catch(() => '');
     await browser.close();
     browser = null;
     return {
-      target: t.id,
-      method: headless ? 'playwright-headless' : 'playwright-headed-xvfb',
-      navStatus,
-      gotoError,
-      ok: Boolean(navStatus && navStatus < 400 && !gotoError),
+      config,
+      status,
+      ok: Boolean(status && status < 400 && !navError),
       title,
-      ms: Date.now() - started,
+      sentUa,
+      movies: countMovies(html, t.kind),
+      navError,
       ...markers(html),
-      parsed: t.kind === 'district' ? countDistrictMovies(html) : { movieCount: count },
-      textStart: text,
     };
   } catch (e) {
     if (browser) await browser.close().catch(() => {});
-    return {
-      target: t.id,
-      method: headless ? 'playwright-headless' : 'playwright-headed-xvfb',
-      ok: false,
-      error: String(e.message).slice(0, 300),
-      ms: Date.now() - started,
-    };
+    return { config, ok: false, error: String(e.message).slice(0, 200) };
   }
 }
 
 async function main() {
-  const headed = process.argv.includes('--headed');
-  const results = [];
+  const out = { ranAt: new Date().toISOString(), display: process.env.DISPLAY || 'none', results: [] };
   for (const t of TARGETS) {
-    results.push(await httpProbe(t));
-    results.push(await browserProbe(t, { headless: !headed }));
+    const row = { target: t.id, attempts: [] };
+    row.attempts.push(await httpProbe(t));
+    if (process.env.DISPLAY) {
+      row.attempts.push(await browserProbe(t, { config: 'headed-default', headless: false }));
+      row.attempts.push(await browserProbe(t, { config: 'headed-desktop-ua', headless: false, ua: DESKTOP_UA }));
+    }
+    row.attempts.push(await browserProbe(t, { config: 'headless', headless: true }));
+    out.results.push(row);
   }
-  const out = {
-    ranAt: new Date().toISOString(),
-    runner: process.env.RUNNER_NAME || process.env.HOSTNAME || 'local',
-    mode: headed ? 'headed-xvfb' : 'headless',
-    results,
-  };
   await fs.mkdir('data', { recursive: true });
-  const path = headed ? 'data/probe-headed.json' : 'data/probe.json';
-  await fs.writeFile(path, JSON.stringify(out, null, 2) + '\n');
+  await fs.writeFile('data/probe.json', JSON.stringify(out, null, 2) + '\n');
   console.log(JSON.stringify(out, null, 2));
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    await fs.appendFile(
-      process.env.GITHUB_STEP_SUMMARY,
-      '```json\n' + JSON.stringify(out, null, 2).slice(0, 60000) + '\n```\n'
-    );
-  }
 }
 
 main().catch((e) => {

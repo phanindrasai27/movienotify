@@ -22,21 +22,18 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
 
-      - name: Probe headless Chromium and plain HTTP
-        run: node scripts/probe.mjs
+      - name: Install virtual display
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
 
-      - name: Probe headed Chromium under Xvfb
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb
-          xvfb-run -a node scripts/probe.mjs --headed
+      - name: Probe every browser configuration
+        run: xvfb-run -a node scripts/probe.mjs
 
       - name: Commit probe results
         if: always()
         run: |
           git config user.name "radar-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/probe*.json
+          git add data/probe.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: anti-bot probe results [skip ci]"
             git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}" || true
