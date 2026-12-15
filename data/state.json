@@ -1,14 +1,43 @@
 {
   "version": 2,
-  "updatedAt": null,
-  "lease": null,
+  "updatedAt": "2026-12-15T10:37:52.172Z",
+  "lease": {
+    "runId": "49520464343-1-1797331063257",
+    "startedAt": "2026-12-15T10:37:43.257Z",
+    "heartbeatAt": "2026-12-15T10:37:43.257Z"
+  },
   "movies": {},
   "notified": {},
   "health": {
     "lastGoodScanAt": null,
-    "consecutiveFailures": 0,
-    "lastError": null,
+    "consecutiveFailures": 1,
+    "lastError": "district: http:403 | browser:403 | bookmyshow: http:403 | browser:403",
     "brokenAlertAt": null
   },
-  "lastCycle": null
+  "lastCycle": {
+    "startedAt": "2026-12-15T10:37:43.259Z",
+    "completedAt": "2026-12-15T10:37:52.147Z",
+    "scans": [
+      {
+        "platform": "district",
+        "ok": false,
+        "valid": false,
+        "movies": 0,
+        "method": "-",
+        "error": "http:403 | browser:403"
+      },
+      {
+        "platform": "bookmyshow",
+        "ok": false,
+        "valid": false,
+        "movies": 0,
+        "method": "-",
+        "error": "http:403 | browser:403"
+      }
+    ],
+    "watches": 1,
+    "matches": 0,
+    "alertsSent": 0,
+    "detailFailures": 0
+  }
 }
