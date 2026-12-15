@@ -22,6 +22,7 @@ export async function getBrowser() {
     browserPromise = (async () => {
       const pw = await import('playwright');
       const mode = browserMode();
+      console.log(`[browser] launching ${mode} (DISPLAY=${process.env.DISPLAY || 'none'})`);
       return pw.chromium.launch({
         headless: mode === 'headless',
         args: ['--no-sandbox', '--disable-dev-shm-usage'],

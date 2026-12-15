@@ -1,5 +1,5 @@
 import { fetchHtml, looksBlocked } from './http.mjs';
-import { fetchRenderedHtml } from './browser.mjs';
+import { browserMode, fetchRenderedHtml } from './browser.mjs';
 import { formatTags } from './formats.mjs';
 import { log, uniq } from './util.mjs';
 
@@ -69,7 +69,7 @@ export async function fetchBmsListing({ city, citySlug }, { useBrowser = true } 
     log(`[bms] http ${httpRes.status} unusable, trying Chromium`);
     const brRes = await fetchRenderedHtml(url, { waitMs: 7000 });
     attempts.push({
-      method: 'browser',
+      method: `browser-${browserMode()}`,
       status: brRes.status,
       blocked: !brRes.ok,
       error: brRes.error || brRes.navError || null,

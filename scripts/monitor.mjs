@@ -392,6 +392,7 @@ async function main() {
   const cfg = await loadConfig();
 
   if (args.list) {
+    console.log(`[env] DISPLAY=${process.env.DISPLAY || 'none'} BROWSER_MODE=${process.env.BROWSER_MODE || 'auto'}`);
     const report = await runList(cfg);
     return report.ok ? 0 : 1;
   }

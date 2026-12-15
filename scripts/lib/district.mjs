@@ -1,5 +1,5 @@
 import { fetchHtml, looksBlocked } from './http.mjs';
-import { fetchRenderedHtml } from './browser.mjs';
+import { browserMode, fetchRenderedHtml } from './browser.mjs';
 import { formatTags } from './formats.mjs';
 import { log, slugify, uniq } from './util.mjs';
 
@@ -225,7 +225,7 @@ export async function fetchDistrictListing({ city, citySlug }, { useBrowser = tr
     log(`[district] http ${httpRes.status} blocked, trying Chromium`);
     const brRes = await fetchRenderedHtml(url, { waitMs: 6000 });
     attempts.push({
-      method: 'browser',
+      method: `browser-${browserMode()}`,
       status: brRes.status,
       blocked: !brRes.ok,
       error: brRes.error || brRes.navError || null,
