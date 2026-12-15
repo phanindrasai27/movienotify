@@ -1,0 +1,43 @@
+name: Probe anti-bot from runner
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.50.1
+          npx playwright install chromium --with-deps
+
+      - name: Probe headless
+        run: node scripts/probe.mjs
+
+      - name: Probe headed under Xvfb
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb
+          xvfb-run -a node scripts/probe.mjs --headed
+
+      - name: Commit probe results
+        if: always()
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/probe*.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: anti-bot probe results [skip ci]"
+            git push
+          fi
