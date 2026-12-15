@@ -4,6 +4,27 @@ Watches Chennai movie ticket sales on **District** and **BookMyShow** and emails
 specific movie opens in a specific format. Runs entirely on GitHub Actions with no paid host,
 no extra account and no secret beyond the repository's own `GITHUB_TOKEN`.
 
+## Current status: both sites block GitHub Actions
+
+Measured from `ubuntu-24.04` runners on 15 Dec 2026, four configurations each
+(plain HTTP, headed Chromium, headed Chromium with a desktop user agent, headless Chromium):
+
+| Site | Result from Actions | Block |
+| --- | --- | --- |
+| District | 403 for every configuration | Akamai "Access Denied" (errors.edgesuite.net) |
+| BookMyShow | 403 for every configuration | Cloudflare "Sorry, you have been blocked" |
+
+So the scanning code is correct but has nothing to read from a runner, and the job now
+fails red instead of pretending it checked. What that means in practice:
+
+- `--list` and `--once` exit non-zero when neither site can be read.
+- A loop that cannot read either site opens a `[Monitor broken]` issue after 3 cycles (15 minutes).
+- Nothing here tries to defeat the blocks: no stealth plugins, no navigator patches, no CAPTCHA
+  solving, no proxies. If these sites will not serve a datacenter IP, this tool will not pretend otherwise.
+
+To actually get data, the scan has to run from a normal residential connection. On a machine
+that can reach the sites, `node scripts/monitor.mjs --once --movie "Kantara"` works as documented below.
+
 ## How it runs
 
 - `.github/workflows/watch.yml` starts a job on a `0 */5 * * *` cron.

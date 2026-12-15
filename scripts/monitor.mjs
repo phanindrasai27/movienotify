@@ -34,6 +34,7 @@ function parseArgs(argv) {
     formats: [],
     notify: true,
     list: false,
+    testAlert: false,
     help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
@@ -45,6 +46,7 @@ function parseArgs(argv) {
     else if (a === '--format') out.formats.push(argv[i + 1]);
     else if (a === '--no-notify') out.notify = false;
     else if (a === '--list') out.list = true;
+    else if (a === '--test-alert') out.testAlert = true;
     else if (a === '--help' || a === '-h') out.help = true;
   }
   return out;
@@ -390,6 +392,22 @@ async function main() {
   }
 
   const cfg = await loadConfig();
+
+  if (args.testAlert) {
+    const issue = await createIssue({
+      title: '[TEST] Showtime Radar alert path',
+      body: [
+        'This is a deliberate test of the alert path, not a ticket alert.',
+        '',
+        'If this issue reached your inbox, the notification channel works: the monitor opens an issue that mentions you.',
+        '',
+        `_Sent ${istLabel()}._`,
+      ].join('\n'),
+      mention: cfg.notify?.mention,
+    });
+    console.log(issue.ok ? `test alert opened issue #${issue.number}: ${issue.url}` : `test alert FAILED: ${issue.error}`);
+    return issue.ok ? 0 : 1;
+  }
 
   if (args.list) {
     console.log(`[env] DISPLAY=${process.env.DISPLAY || 'none'} BROWSER_MODE=${process.env.BROWSER_MODE || 'auto'}`);
