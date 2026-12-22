@@ -48,8 +48,8 @@ Edit `config.json`:
 | `movie` | Title or part of a title, case-insensitive |
 | `formats` | Examples: `IMAX`, `LASER`, `4DX`, `MX4D`, `ICE`, `PXL`, `SCREENX`, `70MM`, `3D`, `2D` |
 | `timeWindow` | `morning` (5-12), `afternoon` (12-16), `evening` (16-20), `night` (20-5) |
-| `theatres` | District checks the session cinema name and address. BookMyShow checks cinema text on the page, not addresses. |
-| `maxPrice` | District checks the session’s lowest listed price in rupees; sessions without a price do not pass. BookMyShow can still match without confirming the price. |
+| `theatres` | District checks the session cinema name and address. BookMyShow checks cinema links and chain names, not addresses. |
+| `maxPrice` | With a positive numeric `maxPrice`, a District session passes the price filter only if its lowest listed price is known and at or below that amount in rupees. BookMyShow can still match without verifying a price. |
 | `watches[].platforms` | Which provider results can match this watch |
 | Top-level `platforms` | Provider flags that control which sites are fetched |
 | `notify.mention` | Optional GitHub handle to mention in notifications. Leave it empty or use your own handle. |
@@ -57,7 +57,7 @@ Edit `config.json`:
 
 BookMyShow matches separate page-level format, time and cinema signals. They may not describe the same screening, and the exact price is not verified.
 
-This only changes what the scanner would look for. It does not start a schedule or make a ticket source available.
+Editing `config.json` does not start a schedule or make a ticket source available.
 
 ## Contributing
 
