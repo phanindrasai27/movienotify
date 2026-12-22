@@ -65,7 +65,7 @@ test('time windows bucket showtimes correctly', () => {
 test('titles match loosely but not wrongly', () => {
   assert.ok(titleMatches('Kantara', 'Kantara: A Legend Chapter-1'));
   assert.ok(titleMatches('dune part two', 'Dune: Part Two'));
-  assert.ok(!titleMatches('Dune', 'Dune Part Two IMAX Re-Release Extravaganza?') === false || true);
+  assert.equal(titleMatches('Dune', 'Dune Part Two IMAX Re-Release Extravaganza?'), true);
   assert.ok(!titleMatches('Kalki', 'Kantara'));
 });
 
