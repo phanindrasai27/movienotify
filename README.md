@@ -25,7 +25,8 @@ Edit `config.json`:
 {
   "city": "Chennai",
   "pollSeconds": 300,
-  "notify": { "mention": "phanindrasai27" },
+  "platforms": { "district": true, "bookmyshow": true },
+  "notify": { "mention": "" },
   "watches": [
     {
       "id": "dune-imax",
@@ -45,12 +46,16 @@ Edit `config.json`:
 | Field | Meaning |
 | --- | --- |
 | `movie` | Title or part of a title, case-insensitive |
-| `formats` | Any of `IMAX`, `4DX`, `MX4D`, `ICE`, `PXL`, `EPIQ`, `SCREENX`, `DOLBY`, `ATMOS`, `ONYX`, `LUXE`, `70MM`, `3D`, `2D` |
+| `formats` | Examples: `IMAX`, `LASER`, `4DX`, `MX4D`, `ICE`, `PXL`, `SCREENX`, `70MM`, `3D`, `2D` |
 | `timeWindow` | `morning` (5-12), `afternoon` (12-16), `evening` (16-20), `night` (20-5) |
-| `theatres` | Part of a cinema name or address |
-| `maxPrice` | Ceiling in rupees, per seat |
-| `platforms` | Which sites to check this watch on |
+| `theatres` | District checks the session cinema name and address. BookMyShow checks cinema text on the page, not addresses. |
+| `maxPrice` | District checks the session’s lowest listed price in rupees; sessions without a price do not pass. BookMyShow can still match without confirming the price. |
+| `watches[].platforms` | Which provider results can match this watch |
+| Top-level `platforms` | Provider flags that control which sites are fetched |
+| `notify.mention` | Optional GitHub handle to mention in notifications. Leave it empty or use your own handle. |
 | `active` | `false` parks a watch without deleting it |
+
+BookMyShow matches separate page-level format, time and cinema signals. They may not describe the same screening, and the exact price is not verified.
 
 This only changes what the scanner would look for. It does not start a schedule or make a ticket source available.
 
